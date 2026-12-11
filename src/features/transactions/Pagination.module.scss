@@ -1,0 +1,22 @@
+@use '@/styles/tools';
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-2xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.range {
+  @include tools.text(sm);
+
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+  display: flex;
+  gap: var(--space-sm);
+}

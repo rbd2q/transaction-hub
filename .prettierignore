@@ -1,0 +1,7 @@
+dist
+coverage
+package-lock.json
+public/mockServiceWorker.js
+NOTES.md
+PULL_REQUEST.md
+.github

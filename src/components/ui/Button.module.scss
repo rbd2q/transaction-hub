@@ -1,0 +1,102 @@
+@use '@/styles/tools';
+
+@mixin colors($background, $hover, $active, $text) {
+  background-color: $background;
+  color: $text;
+
+  &:enabled:hover {
+    background-color: $hover;
+  }
+
+  &:enabled:active {
+    background-color: $active;
+  }
+}
+
+.button {
+  @include tools.text(sm);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  height: var(--size-control);
+  padding-inline: var(--space-lg);
+  border-radius: var(--radius-control);
+  font-weight: var(--font-weight-medium);
+  white-space: nowrap;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+.primary {
+  @include colors(
+    var(--color-primary),
+    var(--color-primary-hover),
+    var(--color-primary-active),
+    var(--color-text-inverse)
+  );
+}
+
+.secondary {
+  @include colors(
+    var(--color-neutral),
+    var(--color-neutral-hover),
+    var(--color-neutral-active),
+    var(--color-text)
+  );
+}
+
+.danger {
+  @include colors(
+    var(--color-danger),
+    var(--color-danger-hover),
+    var(--color-danger-active),
+    var(--color-text-inverse)
+  );
+}
+
+.accent {
+  @include colors(
+    var(--color-accent),
+    var(--color-accent-hover),
+    var(--color-accent-active),
+    var(--color-accent-text)
+  );
+}
+
+.inverse {
+  @include colors(
+    var(--color-inverse-muted),
+    var(--color-inverse-strong),
+    var(--color-inverse-hover),
+    var(--color-text-inverse)
+  );
+}
+
+// Loading buttons keep their colors.
+.primary,
+.secondary,
+.danger {
+  &:disabled:not([aria-busy='true']) {
+    background-color: var(--color-disabled);
+    color: var(--color-text-disabled);
+  }
+}
+
+// Otherwise it would stand out more than the same button when it is enabled.
+.secondary:disabled:not([aria-busy='true']) {
+  background-color: var(--color-neutral);
+}
+
+.accent,
+.inverse {
+  &:disabled {
+    opacity: 0.5;
+  }
+}

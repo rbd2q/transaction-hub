@@ -1,0 +1,35 @@
+@use '@/styles/tools';
+
+.badge {
+  @include tools.text(sm);
+
+  display: inline-block;
+  padding: var(--space-2xs) var(--space-md);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-medium);
+}
+
+.neutral {
+  background-color: var(--color-badge-neutral);
+  color: var(--color-badge-neutral-text);
+}
+
+.info {
+  background-color: var(--color-badge-info);
+  color: var(--color-badge-info-text);
+}
+
+.success {
+  background-color: var(--color-badge-success);
+  color: var(--color-badge-success-text);
+}
+
+.warning {
+  background-color: var(--color-badge-warning);
+  color: var(--color-badge-warning-text);
+}
+
+.danger {
+  background-color: var(--color-badge-danger);
+  color: var(--color-badge-danger-text);
+}

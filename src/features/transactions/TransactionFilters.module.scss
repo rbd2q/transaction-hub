@@ -1,0 +1,10 @@
+@use '@/styles/tools';
+
+.filters {
+  display: grid;
+  gap: var(--space-md);
+
+  @include tools.from(tools.$tablet) {
+    grid-template-columns: 1fr 11rem 11rem;
+  }
+}

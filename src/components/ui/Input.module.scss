@@ -1,0 +1,9 @@
+@use './control';
+
+.input {
+  @include control.control;
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+}

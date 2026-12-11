@@ -1,0 +1,18 @@
+@use '@/styles/tools';
+
+.field {
+  @include tools.stack(var(--space-2xs));
+  @include tools.text(xs);
+}
+
+.label {
+  font-weight: var(--font-weight-medium);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger);
+}

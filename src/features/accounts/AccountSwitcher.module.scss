@@ -1,0 +1,57 @@
+@use '@/styles/tools';
+
+.accounts {
+  display: flex;
+  gap: var(--space-sm);
+  // room for the focus ring, the scroll container clips it otherwise
+  margin-inline: calc(-1 * var(--space-2xs));
+  padding: var(--space-2xs);
+  overflow-x: auto;
+}
+
+.account {
+  @include tools.text(sm);
+
+  flex: 1;
+  min-width: 11rem;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-tile);
+  background-color: var(--color-inverse-subtle);
+  text-align: start;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+
+  &:hover {
+    background-color: var(--color-inverse-hover);
+  }
+
+  &[aria-pressed='true'] {
+    background-color: var(--color-accent);
+    color: var(--color-accent-text);
+  }
+}
+
+.heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.name {
+  font-weight: var(--font-weight-medium);
+}
+
+.number {
+  @include tools.text(xs);
+
+  opacity: 0.85;
+}
+
+.balance {
+  display: block;
+  margin-top: var(--space-2xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.9;
+}

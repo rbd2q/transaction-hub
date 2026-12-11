@@ -1,0 +1,67 @@
+@use '@/styles/tools';
+
+.summary {
+  @include tools.card;
+}
+
+.figures {
+  display: grid;
+
+  @include tools.from(tools.$tablet) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include tools.from(tools.$desktop) {
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  }
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-2xl);
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--color-border);
+
+    @include tools.from(tools.$tablet) {
+      border-bottom: 0;
+    }
+
+    @include tools.from(tools.$desktop) {
+      border-inline-end: 1px solid var(--color-border);
+    }
+  }
+}
+
+.label {
+  @include tools.text(sm);
+
+  color: var(--color-text-muted);
+}
+
+.value {
+  @include tools.text(xl);
+
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.prominent {
+  @include tools.text(2xl);
+
+  font-weight: var(--font-weight-semibold);
+}
+
+.placeholder {
+  width: 7rem;
+  height: 1.75rem;
+
+  .prominent & {
+    width: 12rem;
+    height: 2.25rem;
+  }
+}

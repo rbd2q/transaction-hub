@@ -1,0 +1,35 @@
+@use '@/styles/tools';
+
+/// Shared by Input and Select.
+@mixin control {
+  @include tools.text(sm);
+
+  width: 100%;
+  height: var(--size-control);
+  padding-inline: var(--space-lg);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface);
+  transition: border-color var(--transition-fast);
+
+  &:hover {
+    border-color: var(--color-border-control-hover);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-brand);
+    outline: 1px solid var(--color-brand);
+    outline-offset: 0;
+  }
+
+  &:disabled {
+    border-color: var(--color-border);
+    background-color: var(--color-surface-muted);
+    color: var(--color-text-muted);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+    outline-color: var(--color-danger);
+  }
+}

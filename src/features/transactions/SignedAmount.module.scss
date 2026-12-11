@@ -1,0 +1,17 @@
+.amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.incoming {
+  color: var(--color-success);
+}
+
+.outgoing {
+  color: var(--color-text);
+}
+
+.void {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}

@@ -1,0 +1,70 @@
+@use '@/styles/tools';
+
+// The summary card overlaps the dark header.
+$overlap: 4.5rem;
+
+.page {
+  min-height: 100dvh;
+}
+
+.container {
+  max-width: var(--size-page);
+  margin-inline: auto;
+  padding-inline: var(--space-lg);
+
+  @include tools.from(tools.$tablet) {
+    padding-inline: var(--space-2xl);
+  }
+}
+
+.header {
+  padding-block: var(--space-2xl) calc(#{$overlap} + var(--space-2xl));
+  // Stops halfway, so that text keeps enough contrast on the light side.
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface-inverse),
+    var(--color-surface-inverse-end) 200%
+  );
+  color: var(--color-text-inverse);
+
+  --color-focus: var(--color-text-inverse);
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  margin-bottom: var(--space-2xl);
+}
+
+.brand {
+  @include tools.text(lg);
+
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.logo {
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+
+.accountsPlaceholder {
+  height: 4.25rem;
+  background-color: var(--color-inverse-muted);
+
+  --color-placeholder-highlight: var(--color-inverse-muted);
+}
+
+.main {
+  @include tools.stack(var(--space-2xl));
+
+  margin-top: -$overlap;
+  padding-bottom: var(--space-3xl);
+}

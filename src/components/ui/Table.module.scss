@@ -1,0 +1,61 @@
+@use '@/styles/tools';
+
+.scroller {
+  overflow-x: auto;
+}
+
+.table {
+  @include tools.text(sm);
+
+  width: 100%;
+  transition: opacity var(--transition-fast);
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+.row:not(:last-child) {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.interactive {
+  transition: background-color var(--transition-fast);
+
+  &:hover {
+    background-color: var(--color-surface-muted);
+  }
+}
+
+.headerCell,
+.cell {
+  padding: var(--space-md) var(--space-lg);
+
+  &:first-child {
+    padding-inline-start: var(--space-2xl);
+  }
+
+  &:last-child {
+    padding-inline-end: var(--space-2xl);
+  }
+}
+
+.headerCell {
+  @include tools.text(xs);
+
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.start {
+  text-align: start;
+}
+
+.end {
+  text-align: end;
+}
+
+.nowrap {
+  white-space: nowrap;
+}

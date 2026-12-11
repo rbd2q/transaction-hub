@@ -1,0 +1,68 @@
+@use '@/styles/tools';
+
+.panel {
+  @include tools.card;
+
+  overflow: hidden;
+}
+
+.header {
+  @include tools.stack(var(--space-lg));
+
+  padding: var(--space-xl) var(--space-2xl);
+}
+
+.title {
+  @include tools.text(lg);
+
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.error {
+  padding: 0 var(--space-2xl) var(--space-2xl);
+}
+
+.empty {
+  padding: var(--space-3xl) var(--space-2xl);
+  border-top: 1px solid var(--color-border);
+  text-align: center;
+}
+
+.emptyTitle {
+  font-weight: var(--font-weight-semibold);
+}
+
+.emptyHint {
+  @include tools.text(sm);
+
+  margin-block: var(--space-2xs) var(--space-xl);
+  color: var(--color-text-muted);
+}
+
+.loading {
+  @include tools.stack(var(--space-xl));
+
+  padding: var(--space-2xl);
+  border-top: 1px solid var(--color-border);
+}
+
+.loadingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xl);
+}
+
+.placeholder {
+  width: 7rem;
+  height: 1.25rem;
+
+  &:first-child {
+    width: 14rem;
+  }
+}
+
+.typePlaceholder {
+  width: 6rem;
+}

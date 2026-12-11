@@ -1,0 +1,31 @@
+@use '@/styles/tools';
+
+.row {
+  position: relative;
+}
+
+.counterparty {
+  font-weight: var(--font-weight-medium);
+  text-align: start;
+
+  // Makes the whole row clickable.
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+}
+
+.reference {
+  @include tools.text(xs);
+
+  color: var(--color-text-muted);
+}
+
+.date {
+  color: var(--color-text-muted);
+}
+
+.amount {
+  font-weight: var(--font-weight-medium);
+}

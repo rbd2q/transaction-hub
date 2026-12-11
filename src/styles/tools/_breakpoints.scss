@@ -1,0 +1,10 @@
+// Sass variables, because custom properties do not work in media queries.
+$tablet: 40rem; // 640 px
+$desktop: 64rem; // 1024 px
+
+/// Mobile first: applies from the given width up.
+@mixin from($width) {
+  @media (min-width: $width) {
+    @content;
+  }
+}

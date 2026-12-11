@@ -1,0 +1,20 @@
+/// Font size with its line height: xs, sm, lg, xl or 2xl.
+@mixin text($size) {
+  font-size: var(--font-size-#{$size});
+  line-height: var(--line-height-#{$size});
+}
+
+/// Vertical stack with equal gaps.
+@mixin stack($gap) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+/// White card around a page section.
+@mixin card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}

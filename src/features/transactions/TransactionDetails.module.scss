@@ -1,0 +1,64 @@
+@use '@/styles/tools';
+
+.details {
+  @include tools.stack(var(--space-2xl));
+}
+
+.amount {
+  @include tools.text(2xl);
+
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.counterparty {
+  @include tools.text(sm);
+
+  margin-top: var(--space-2xs);
+  color: var(--color-text-muted);
+}
+
+.list {
+  @include tools.text(sm);
+
+  border-block: 1px solid var(--color-border);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2xl);
+  padding-block: var(--space-md);
+
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--color-border);
+  }
+}
+
+.label {
+  color: var(--color-text-muted);
+}
+
+.value {
+  font-weight: var(--font-weight-medium);
+  text-align: end;
+}
+
+.loading {
+  @include tools.stack(var(--space-lg));
+}
+
+.amountPlaceholder {
+  width: 11rem;
+  height: 2.25rem;
+}
+
+.rowPlaceholder {
+  width: 100%;
+  height: 1.25rem;
+
+  &:last-child {
+    width: calc(100% * 2 / 3);
+  }
+}
