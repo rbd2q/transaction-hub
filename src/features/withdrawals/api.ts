@@ -1,4 +1,10 @@
-import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import type {
   CreateWithdrawalInput,
   Withdrawal,
@@ -9,8 +15,10 @@ import type {
 import { accountKeys, balanceKeys } from '@/features/accounts/api';
 import { transactionKeys } from '@/features/transactions/api';
 import { NetworkError, apiClient } from '@/lib/apiClient';
+import type { WithdrawalRecovery } from './withdrawalError';
 
 export const withdrawalKeys = {
+  quotes: (accountId: string) => ['withdrawals', 'quote', { accountId }] as const,
   quote: (params: WithdrawalQuoteParams | null) => ['withdrawals', 'quote', params] as const,
   methods: (accountId: string) => ['withdrawals', 'methods', accountId] as const,
 };
@@ -64,6 +72,31 @@ function createWithdrawal({ quoteToken, idempotencyKey }: WithdrawalRequest) {
   return apiClient.post<Withdrawal>('/api/withdrawals', { quoteToken }, { idempotencyKey });
 }
 
+function refreshAccount(queryClient: QueryClient, accountId: string) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: accountKeys.list() }),
+    queryClient.invalidateQueries({ queryKey: balanceKeys.detail(accountId) }),
+    queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
+  ]);
+}
+
+export function refreshWithdrawalData(
+  queryClient: QueryClient,
+  accountId: string,
+  refresh: WithdrawalRecovery['refresh'],
+) {
+  return Promise.all([
+    // Mark previous calculations stale without retrying a rejected quote in a loop.
+    queryClient.invalidateQueries({
+      queryKey: withdrawalKeys.quotes(accountId),
+      refetchType: 'none',
+    }),
+    refresh === 'balance'
+      ? refreshAccount(queryClient, accountId)
+      : queryClient.invalidateQueries({ queryKey: withdrawalKeys.methods(accountId) }),
+  ]);
+}
+
 export function useCreateWithdrawal() {
   const queryClient = useQueryClient();
 
@@ -73,11 +106,7 @@ export function useCreateWithdrawal() {
       error instanceof NetworkError && failureCount < MAX_NETWORK_RETRIES,
     retryDelay: (attempt) => 400 * 2 ** attempt,
     onSuccess: async ({ transaction }) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: accountKeys.list() }),
-        queryClient.invalidateQueries({ queryKey: balanceKeys.detail(transaction.accountId) }),
-        queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
-      ]);
+      await refreshAccount(queryClient, transaction.accountId);
     },
   });
 }

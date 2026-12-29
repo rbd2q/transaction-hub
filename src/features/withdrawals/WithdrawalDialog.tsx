@@ -15,7 +15,7 @@ interface WithdrawalDialogProps {
 
 export function WithdrawalDialog({ accounts, defaultSourceId, onClose }: WithdrawalDialogProps) {
   const form = useWithdrawalForm(accounts, defaultSourceId);
-  const { review, back } = form;
+  const { review, back, recover } = form;
   const { mutate, data: withdrawal, isPending, error, reset } = useCreateWithdrawal();
 
   function editWithdrawal() {
@@ -28,11 +28,19 @@ export function WithdrawalDialog({ accounts, defaultSourceId, onClose }: Withdra
 
     // After a lost response the server may already have processed this exact request.
     if (!(error instanceof NetworkError) && Date.parse(review.quote.expiresAt) <= Date.now()) {
+      recover('QUOTE_EXPIRED');
       editWithdrawal();
       return;
     }
 
-    mutate({ quoteToken: review.quote.token, idempotencyKey: review.idempotencyKey });
+    mutate(
+      { quoteToken: review.quote.token, idempotencyKey: review.idempotencyKey },
+      {
+        onError: (failure) => {
+          if (recover(failure)) editWithdrawal();
+        },
+      },
+    );
   }
 
   if (withdrawal) {

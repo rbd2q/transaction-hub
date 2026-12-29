@@ -33,12 +33,15 @@ export function WithdrawalForm({ accounts, form }: WithdrawalFormProps) {
     quote,
     calculating,
     quoteError,
+    clearNotice,
+    updatingMethods,
+    notice,
     retryQuote,
     onSubmit,
   } = form;
 
   return (
-    <form className={styles.form} noValidate onSubmit={onSubmit}>
+    <form className={styles.form} noValidate onSubmit={onSubmit} onChange={clearNotice}>
       <FormField id="withdrawal-account" label="From account" hint={balanceHint}>
         <Select
           id="withdrawal-account"
@@ -107,6 +110,7 @@ export function WithdrawalForm({ accounts, form }: WithdrawalFormProps) {
         />
       </FormField>
       <WithdrawalSummary quote={quote} loading={calculating} />
+      {notice && <Alert tone="error">{notice}</Alert>}
       {quoteError && !calculating && (
         <Alert
           tone="error"
@@ -123,7 +127,7 @@ export function WithdrawalForm({ accounts, form }: WithdrawalFormProps) {
         type="submit"
         className={styles.continueButton}
         loading={calculating}
-        disabled={disabled || calculating || quoteError}
+        disabled={disabled || calculating || quoteError || updatingMethods}
       >
         Continue
       </Button>
