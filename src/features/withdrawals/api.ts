@@ -14,9 +14,10 @@ import type {
 } from '@/domain/withdrawal';
 import { accountKeys, balanceKeys } from '@/features/accounts/api';
 import { transactionKeys } from '@/features/transactions/api';
-import { NetworkError, apiClient } from '@/lib/apiClient';
+import { ApiError, NetworkError, apiClient } from '@/lib/apiClient';
 import {
   clearPendingWithdrawal,
+  readPendingWithdrawal,
   savePendingWithdrawal,
   type WithdrawalReviewData,
 } from './pendingWithdrawal';
@@ -33,6 +34,7 @@ export const withdrawalKeys = {
 export function useWithdrawalMethods(accountId: string) {
   return useQuery({
     queryKey: withdrawalKeys.methods(accountId),
+    refetchOnMount: 'always',
     queryFn: ({ signal }) =>
       apiClient.get<WithdrawalMethod[]>(`/api/accounts/${accountId}/withdrawal-methods`, {
         signal,
@@ -71,15 +73,28 @@ export function useWithdrawalQuote(params: WithdrawalQuoteParams | null, amountS
 
 const MAX_NETWORK_RETRIES = 2;
 
-function createWithdrawal(review: WithdrawalReviewData) {
+async function createWithdrawal(review: WithdrawalReviewData) {
   if (!navigator.onLine) throw new NetworkError();
 
   const input: CreateWithdrawalInput = { quoteToken: review.quote.token };
+  const retrying = readPendingWithdrawal()?.idempotencyKey === review.idempotencyKey;
   savePendingWithdrawal(review);
 
-  return apiClient.post<Withdrawal>('/api/withdrawals', input, {
-    idempotencyKey: review.idempotencyKey,
-  });
+  try {
+    return await apiClient.post<Withdrawal>('/api/withdrawals', input, {
+      idempotencyKey: review.idempotencyKey,
+    });
+  } catch (error) {
+    // A 503 rules out processing this attempt, but says nothing about an earlier one.
+    if (
+      error instanceof ApiError &&
+      (error.status < 500 || (!retrying && error.code === 'SERVICE_UNAVAILABLE'))
+    ) {
+      clearPendingWithdrawal();
+    }
+
+    throw error;
+  }
 }
 
 function refreshAccount(queryClient: QueryClient, accountId: string) {

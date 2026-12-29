@@ -1,8 +1,8 @@
+import { useState } from 'react';
 import { Dialog } from '@/components/ui/Dialog';
 import type { Account } from '@/domain/account';
-import { ApiError } from '@/lib/apiClient';
 import { useCreateWithdrawal } from './api';
-import { clearPendingWithdrawal } from './pendingWithdrawal';
+import { readPendingWithdrawal } from './pendingWithdrawal';
 import { WithdrawalReceipt } from './WithdrawalReceipt';
 import { useWithdrawalForm } from './useWithdrawalForm';
 import { WithdrawalReview } from './WithdrawalReview';
@@ -17,10 +17,8 @@ interface WithdrawalDialogProps {
 export function WithdrawalDialog({ accounts, defaultSourceId, onClose }: WithdrawalDialogProps) {
   const form = useWithdrawalForm(accounts, defaultSourceId);
   const { review, isRestored, back, recover } = form;
+  const [uncertain, setUncertain] = useState(isRestored);
   const { mutate, data: withdrawal, isPending, error, reset } = useCreateWithdrawal();
-
-  const uncertain =
-    isRestored || (!!error && (!(error instanceof ApiError) || error.status >= 500));
 
   function editWithdrawal() {
     reset();
@@ -39,10 +37,7 @@ export function WithdrawalDialog({ accounts, defaultSourceId, onClose }: Withdra
 
     mutate(review, {
       onError: (failure) => {
-        if (failure instanceof ApiError && failure.status < 500) {
-          clearPendingWithdrawal();
-        }
-
+        setUncertain(!!readPendingWithdrawal());
         if (recover(failure)) editWithdrawal();
       },
     });

@@ -3,7 +3,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useState, type ChangeEvent, type SubmitEvent } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import type { Account } from '@/domain/account';
-import { formatMoney } from '@/domain/money';
+import { CURRENCY_FRACTION_DIGITS, formatMoney, type Money } from '@/domain/money';
+import type { WithdrawalMethod, WithdrawalQuote } from '@/domain/withdrawal';
 import { reportError } from '@/lib/reportError';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { refreshWithdrawalData, useWithdrawalMethods, useWithdrawalQuote } from './api';
@@ -12,7 +13,29 @@ import { withdrawalRecovery } from './withdrawalError';
 import { createWithdrawalSchema } from './withdrawalSchema';
 
 const BASIS_POINTS_PER_PERCENT = 100;
+const BASIS_POINTS_PER_UNIT = 10_000;
 const QUOTE_DELAY_MS = 500;
+
+function formatAmountInput({ amountMinor, currency }: Money) {
+  const digits = CURRENCY_FRACTION_DIGITS[currency];
+
+  return (amountMinor / 10 ** digits).toFixed(digits);
+}
+
+function getMethodHint(
+  { feeBasisPoints, estimatedArrival }: WithdrawalMethod,
+  quote?: WithdrawalQuote,
+) {
+  // A valid quote can outlive the rate shown in the payment method list.
+  if (quote) {
+    const expectedFee = Math.round(
+      (quote.amount.amountMinor * feeBasisPoints) / BASIS_POINTS_PER_UNIT,
+    );
+    if (expectedFee !== quote.fee.amountMinor) return estimatedArrival;
+  }
+
+  return `${feeBasisPoints / BASIS_POINTS_PER_PERCENT}% fee · ${estimatedArrival}`;
+}
 
 export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) {
   const queryClient = useQueryClient();
@@ -30,7 +53,10 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
   const schema = account && createWithdrawalSchema(account, methods);
   const { control, register, formState, reset, setValue, setError, clearErrors, handleSubmit } =
     useForm({
-      defaultValues: { methodId: '', amount: '' },
+      defaultValues: {
+        methodId: restored?.method.id ?? '',
+        amount: restored ? formatAmountInput(restored.quote.amount) : '',
+      },
       resolver: schema && zodResolver(schema),
     });
   const { errors } = formState;
@@ -53,9 +79,7 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
 
   const method = methods.find(({ id }) => id === methodId);
   const balanceHint = account && `${formatMoney(account.availableBalance)} available`;
-  const methodHint =
-    method &&
-    `${method.feeBasisPoints / BASIS_POINTS_PER_PERCENT}% fee · ${method.estimatedArrival}`;
+  const methodHint = method && getMethodHint(method, quote);
   const amountHint =
     method && `Between ${formatMoney(method.minimum)} and ${formatMoney(method.maximum)}`;
   const isYen = account?.currency === 'JPY';
@@ -81,13 +105,21 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
     if (quoteError) recover(quoteError);
   }, [quoteError, recover]);
 
+  useEffect(() => {
+    if (!restored || review || isPending || updatingMethods || isError) return;
+
+    if (methodId && !method?.isAvailable) {
+      setValue('methodId', '');
+    }
+  }, [restored, review, isPending, updatingMethods, isError, methodId, method, setValue]);
+
   function clearNotice() {
     if (notice) clearErrors('root.withdrawal');
   }
 
   function changeAccount(event: ChangeEvent<HTMLSelectElement>) {
     setAccountId(event.target.value);
-    reset();
+    reset({ methodId: '', amount: '' });
   }
 
   function reviewWithdrawal() {
@@ -112,7 +144,7 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
   return {
     accountId,
     review,
-    isRestored: !!restored && review === restored,
+    isRestored: !!restored,
     back,
     quote,
     calculating,
