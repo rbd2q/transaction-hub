@@ -4,27 +4,21 @@ import { useCallback, useEffect, useState, type ChangeEvent, type SubmitEvent } 
 import { useForm, useWatch } from 'react-hook-form';
 import type { Account } from '@/domain/account';
 import { formatMoney } from '@/domain/money';
-import type { WithdrawalMethod, WithdrawalQuote } from '@/domain/withdrawal';
 import { reportError } from '@/lib/reportError';
 import { useDebouncedValue } from '@/lib/useDebouncedValue';
 import { refreshWithdrawalData, useWithdrawalMethods, useWithdrawalQuote } from './api';
+import { readPendingWithdrawal } from './pendingWithdrawal';
 import { withdrawalRecovery } from './withdrawalError';
 import { createWithdrawalSchema } from './withdrawalSchema';
 
 const BASIS_POINTS_PER_PERCENT = 100;
 const QUOTE_DELAY_MS = 500;
 
-interface Review {
-  idempotencyKey: string;
-  account: Account;
-  method: WithdrawalMethod;
-  quote: WithdrawalQuote;
-}
-
 export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) {
   const queryClient = useQueryClient();
-  const [review, setReview] = useState<Review | null>(null);
-  const [accountId, setAccountId] = useState(defaultSourceId);
+  const [restored] = useState(readPendingWithdrawal);
+  const [review, setReview] = useState(restored);
+  const [accountId, setAccountId] = useState(restored?.account.id ?? defaultSourceId);
   const account = accounts.find(({ id }) => id === accountId);
   const {
     data: methods = [],
@@ -118,6 +112,7 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
   return {
     accountId,
     review,
+    isRestored: !!restored && review === restored,
     back,
     quote,
     calculating,

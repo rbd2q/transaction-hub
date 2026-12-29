@@ -3,7 +3,7 @@ import { reportError } from '@/lib/reportError';
 
 export interface WithdrawalRecovery {
   message: string;
-  refresh: 'methods' | 'balance';
+  refresh: 'methods' | 'allMethods' | 'balance';
   type: 'quote' | 'method' | 'amount';
 }
 
@@ -27,7 +27,7 @@ export function withdrawalRecovery(error: Error | 'QUOTE_EXPIRED'): WithdrawalRe
     case 'METHOD_NOT_FOUND':
       return {
         message: 'This payment method is no longer available. Choose another one.',
-        refresh: 'methods',
+        refresh: code === 'METHOD_UNAVAILABLE' ? 'allMethods' : 'methods',
         type: 'method',
       };
     case 'AMOUNT_OUT_OF_RANGE':

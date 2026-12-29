@@ -15,9 +15,16 @@ import type {
 import { accountKeys, balanceKeys } from '@/features/accounts/api';
 import { transactionKeys } from '@/features/transactions/api';
 import { NetworkError, apiClient } from '@/lib/apiClient';
+import {
+  clearPendingWithdrawal,
+  savePendingWithdrawal,
+  type WithdrawalReviewData,
+} from './pendingWithdrawal';
 import type { WithdrawalRecovery } from './withdrawalError';
 
 export const withdrawalKeys = {
+  allMethods: ['withdrawals', 'methods'] as const,
+  allQuotes: ['withdrawals', 'quote'] as const,
   quotes: (accountId: string) => ['withdrawals', 'quote', { accountId }] as const,
   quote: (params: WithdrawalQuoteParams | null) => ['withdrawals', 'quote', params] as const,
   methods: (accountId: string) => ['withdrawals', 'methods', accountId] as const,
@@ -64,12 +71,15 @@ export function useWithdrawalQuote(params: WithdrawalQuoteParams | null, amountS
 
 const MAX_NETWORK_RETRIES = 2;
 
-interface WithdrawalRequest extends CreateWithdrawalInput {
-  idempotencyKey: string;
-}
+function createWithdrawal(review: WithdrawalReviewData) {
+  if (!navigator.onLine) throw new NetworkError();
 
-function createWithdrawal({ quoteToken, idempotencyKey }: WithdrawalRequest) {
-  return apiClient.post<Withdrawal>('/api/withdrawals', { quoteToken }, { idempotencyKey });
+  const input: CreateWithdrawalInput = { quoteToken: review.quote.token };
+  savePendingWithdrawal(review);
+
+  return apiClient.post<Withdrawal>('/api/withdrawals', input, {
+    idempotencyKey: review.idempotencyKey,
+  });
 }
 
 function refreshAccount(queryClient: QueryClient, accountId: string) {
@@ -85,15 +95,19 @@ export function refreshWithdrawalData(
   accountId: string,
   refresh: WithdrawalRecovery['refresh'],
 ) {
+  const allMethods = refresh === 'allMethods';
+
   return Promise.all([
     // Mark previous calculations stale without retrying a rejected quote in a loop.
     queryClient.invalidateQueries({
-      queryKey: withdrawalKeys.quotes(accountId),
+      queryKey: allMethods ? withdrawalKeys.allQuotes : withdrawalKeys.quotes(accountId),
       refetchType: 'none',
     }),
     refresh === 'balance'
       ? refreshAccount(queryClient, accountId)
-      : queryClient.invalidateQueries({ queryKey: withdrawalKeys.methods(accountId) }),
+      : queryClient.invalidateQueries({
+          queryKey: allMethods ? withdrawalKeys.allMethods : withdrawalKeys.methods(accountId),
+        }),
   ]);
 }
 
@@ -102,10 +116,12 @@ export function useCreateWithdrawal() {
 
   return useMutation({
     mutationFn: createWithdrawal,
+    networkMode: 'always',
     retry: (failureCount, error) =>
-      error instanceof NetworkError && failureCount < MAX_NETWORK_RETRIES,
+      navigator.onLine && error instanceof NetworkError && failureCount < MAX_NETWORK_RETRIES,
     retryDelay: (attempt) => 400 * 2 ** attempt,
     onSuccess: async ({ transaction }) => {
+      clearPendingWithdrawal();
       await refreshAccount(queryClient, transaction.accountId);
     },
   });

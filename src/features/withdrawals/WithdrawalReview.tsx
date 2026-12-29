@@ -1,3 +1,5 @@
+import { onlineManager } from '@tanstack/react-query';
+import { useSyncExternalStore } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import type { Account } from '@/domain/account';
@@ -12,9 +14,14 @@ interface WithdrawalReviewProps {
   method: WithdrawalMethod;
   quote: WithdrawalQuote;
   isPending: boolean;
+  uncertain: boolean;
   error: Error | null;
   onBack: () => void;
   onConfirm: () => void;
+}
+
+function subscribeToConnection(onChange: () => void) {
+  return onlineManager.subscribe(onChange);
 }
 
 export function WithdrawalReview({
@@ -22,10 +29,12 @@ export function WithdrawalReview({
   method,
   quote,
   isPending,
+  uncertain,
   error,
   onBack,
   onConfirm,
 }: WithdrawalReviewProps) {
+  const online = useSyncExternalStore(subscribeToConnection, () => navigator.onLine);
   const details = [
     { label: 'From', value: `${account.name} ${account.maskedNumber}` },
     { label: 'To', value: method.name },
@@ -36,19 +45,20 @@ export function WithdrawalReview({
   return (
     <div className={styles.review}>
       <WithdrawalSummary quote={quote} details={details} />
-      {error && (
+      {!online && <Alert tone="error">You are offline. Reconnect to confirm the withdrawal.</Alert>}
+      {online && (error || uncertain) && !isPending && (
         <Alert tone="error">
           {error instanceof ApiError
             ? error.message
-            : 'We could not confirm the withdrawal. Try again to check the same request.'}
+            : 'We could not confirm the withdrawal. Try again to submit the same request safely.'}
         </Alert>
       )}
       <div className={styles.actions}>
-        <Button variant="secondary" disabled={isPending} onClick={onBack}>
+        <Button variant="secondary" disabled={isPending || uncertain} onClick={onBack}>
           Back
         </Button>
-        <Button loading={isPending} disabled={isPending} onClick={onConfirm}>
-          {error ? 'Try again' : 'Confirm withdrawal'}
+        <Button loading={isPending} aria-disabled={isPending || !online} onClick={onConfirm}>
+          {error || uncertain ? 'Try again' : 'Confirm withdrawal'}
         </Button>
       </div>
     </div>
