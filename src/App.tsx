@@ -9,6 +9,7 @@ import { BalanceSummary } from '@/features/accounts/BalanceSummary';
 import { useAccounts } from '@/features/accounts/api';
 import { TransactionsPanel } from '@/features/transactions/TransactionsPanel';
 import { TransferDialog } from '@/features/transfers/TransferDialog';
+import { WithdrawalDialog } from '@/features/withdrawals/WithdrawalDialog';
 import { createQueryClient } from '@/lib/queryClient';
 import styles from './App.module.scss';
 
@@ -22,11 +23,23 @@ export function App() {
   );
 }
 
+const WorkspaceDialog = {
+  WITHDRAWAL: 'withdrawal',
+  TRANSFER: 'transfer',
+} as const;
+
+type WorkspaceDialog = (typeof WorkspaceDialog)[keyof typeof WorkspaceDialog];
+
 function Workspace() {
   const { data: accounts, isError, refetch } = useAccounts();
   const [chosenAccountId, setChosenAccountId] = useState<string | null>(null);
-  const [isTransferOpen, setIsTransferOpen] = useState(false);
+  const [dialog, setDialog] = useState<WorkspaceDialog | null>(null);
+
   const accountId = chosenAccountId ?? accounts?.[0]?.id;
+
+  const openWithdrawal = () => setDialog(WorkspaceDialog.WITHDRAWAL);
+  const openTransfer = () => setDialog(WorkspaceDialog.TRANSFER);
+  const closeDialog = () => setDialog(null);
 
   return (
     <div className={styles.page}>
@@ -37,9 +50,14 @@ function Workspace() {
               <img src="/favicon.svg" alt="" className={styles.logo} />
               Transaction Hub
             </h1>
-            <Button variant="accent" disabled={!accounts} onClick={() => setIsTransferOpen(true)}>
-              New transfer
-            </Button>
+            <div className={styles.actions}>
+              <Button variant="inverse" disabled={!accountId} onClick={openWithdrawal}>
+                Withdraw
+              </Button>
+              <Button variant="accent" disabled={!accountId} onClick={openTransfer}>
+                New transfer
+              </Button>
+            </div>
           </div>
           {accounts && accountId ? (
             <AccountSwitcher
@@ -75,12 +93,11 @@ function Workspace() {
         )}
       </main>
 
-      {isTransferOpen && accounts && accountId && (
-        <TransferDialog
-          accounts={accounts}
-          defaultSourceId={accountId}
-          onClose={() => setIsTransferOpen(false)}
-        />
+      {dialog === WorkspaceDialog.WITHDRAWAL && accounts && accountId && (
+        <WithdrawalDialog accounts={accounts} defaultSourceId={accountId} onClose={closeDialog} />
+      )}
+      {dialog === WorkspaceDialog.TRANSFER && accounts && accountId && (
+        <TransferDialog accounts={accounts} defaultSourceId={accountId} onClose={closeDialog} />
       )}
     </div>
   );

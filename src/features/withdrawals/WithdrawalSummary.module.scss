@@ -1,0 +1,25 @@
+@use '@/styles/tools';
+
+.summary {
+  @include tools.text(sm);
+
+  padding-inline: var(--space-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-muted);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding-block: var(--space-md);
+
+  &:first-child dt {
+    color: var(--color-text-muted);
+  }
+
+  &:last-child {
+    border-top: 1px solid var(--color-border);
+    font-weight: var(--font-weight-semibold);
+  }
+}
