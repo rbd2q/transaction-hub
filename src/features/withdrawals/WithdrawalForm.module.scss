@@ -1,0 +1,11 @@
+@use '@/styles/tools';
+
+.form {
+  @include tools.stack(var(--space-xl));
+}
+
+.continueButton {
+  @include tools.from(tools.$tablet) {
+    align-self: flex-end;
+  }
+}

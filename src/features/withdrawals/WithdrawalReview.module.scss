@@ -1,0 +1,16 @@
+@use '@/styles/tools';
+
+.review {
+  @include tools.stack(var(--space-xl));
+}
+
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-md);
+
+  @include tools.from(tools.$tablet) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
