@@ -1,6 +1,14 @@
-import { skipToken, useQuery } from '@tanstack/react-query';
-import type { WithdrawalMethod, WithdrawalQuote, WithdrawalQuoteParams } from '@/domain/withdrawal';
-import { apiClient } from '@/lib/apiClient';
+import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type {
+  CreateWithdrawalInput,
+  Withdrawal,
+  WithdrawalMethod,
+  WithdrawalQuote,
+  WithdrawalQuoteParams,
+} from '@/domain/withdrawal';
+import { accountKeys, balanceKeys } from '@/features/accounts/api';
+import { transactionKeys } from '@/features/transactions/api';
+import { NetworkError, apiClient } from '@/lib/apiClient';
 
 export const withdrawalKeys = {
   quote: (params: WithdrawalQuoteParams | null) => ['withdrawals', 'quote', params] as const,
@@ -42,6 +50,34 @@ export function useWithdrawalQuote(params: WithdrawalQuoteParams | null, amountS
       if (!state.data || state.status === 'error') return false;
       const remaining = Date.parse(state.data.expiresAt) - Date.now();
       return remaining > 0 ? remaining : false;
+    },
+  });
+}
+
+const MAX_NETWORK_RETRIES = 2;
+
+interface WithdrawalRequest extends CreateWithdrawalInput {
+  idempotencyKey: string;
+}
+
+function createWithdrawal({ quoteToken, idempotencyKey }: WithdrawalRequest) {
+  return apiClient.post<Withdrawal>('/api/withdrawals', { quoteToken }, { idempotencyKey });
+}
+
+export function useCreateWithdrawal() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: createWithdrawal,
+    retry: (failureCount, error) =>
+      error instanceof NetworkError && failureCount < MAX_NETWORK_RETRIES,
+    retryDelay: (attempt) => 400 * 2 ** attempt,
+    onSuccess: async ({ transaction }) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: accountKeys.list() }),
+        queryClient.invalidateQueries({ queryKey: balanceKeys.detail(transaction.accountId) }),
+        queryClient.invalidateQueries({ queryKey: transactionKeys.all }),
+      ]);
     },
   });
 }

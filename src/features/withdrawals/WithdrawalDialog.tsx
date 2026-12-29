@@ -1,5 +1,8 @@
 import { Dialog } from '@/components/ui/Dialog';
 import type { Account } from '@/domain/account';
+import { NetworkError } from '@/lib/apiClient';
+import { useCreateWithdrawal } from './api';
+import { WithdrawalReceipt } from './WithdrawalReceipt';
 import { useWithdrawalForm } from './useWithdrawalForm';
 import { WithdrawalReview } from './WithdrawalReview';
 import { WithdrawalForm } from './WithdrawalForm';
@@ -13,11 +16,49 @@ interface WithdrawalDialogProps {
 export function WithdrawalDialog({ accounts, defaultSourceId, onClose }: WithdrawalDialogProps) {
   const form = useWithdrawalForm(accounts, defaultSourceId);
   const { review, back } = form;
+  const { mutate, data: withdrawal, isPending, error, reset } = useCreateWithdrawal();
+
+  function editWithdrawal() {
+    reset();
+    back();
+  }
+
+  function confirmWithdrawal() {
+    if (!review || isPending) return;
+
+    // After a lost response the server may already have processed this exact request.
+    if (!(error instanceof NetworkError) && Date.parse(review.quote.expiresAt) <= Date.now()) {
+      editWithdrawal();
+      return;
+    }
+
+    mutate({ quoteToken: review.quote.token, idempotencyKey: review.idempotencyKey });
+  }
+
+  if (withdrawal) {
+    return (
+      <Dialog title="Withdrawal requested" onClose={onClose}>
+        <WithdrawalReceipt withdrawal={withdrawal} onDone={onClose} />
+      </Dialog>
+    );
+  }
 
   return (
-    <Dialog title={review ? 'Review withdrawal' : 'Withdraw money'} onClose={onClose}>
+    <Dialog
+      title={review ? 'Review withdrawal' : 'Withdraw money'}
+      locked={isPending}
+      onClose={onClose}
+    >
       {review ? (
-        <WithdrawalReview {...review} onBack={back} />
+        <WithdrawalReview
+          account={review.account}
+          method={review.method}
+          quote={review.quote}
+          isPending={isPending}
+          error={error}
+          onBack={editWithdrawal}
+          onConfirm={confirmWithdrawal}
+        />
       ) : (
         <WithdrawalForm accounts={accounts} form={form} />
       )}

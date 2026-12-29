@@ -12,6 +12,7 @@ const BASIS_POINTS_PER_PERCENT = 100;
 const QUOTE_DELAY_MS = 500;
 
 interface Review {
+  idempotencyKey: string;
   account: Account;
   method: WithdrawalMethod;
   quote: WithdrawalQuote;
@@ -21,7 +22,12 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
   const [review, setReview] = useState<Review | null>(null);
   const [accountId, setAccountId] = useState(defaultSourceId);
   const account = accounts.find(({ id }) => id === accountId);
-  const { data: methods = [], isPending, isError, refetch } = useWithdrawalMethods(accountId);
+  const {
+    data: methods = [],
+    isPending,
+    isError,
+    refetch: retryMethods,
+  } = useWithdrawalMethods(accountId);
   const schema = account && createWithdrawalSchema(account, methods);
   const { control, register, formState, reset, handleSubmit } = useForm({
     defaultValues: { methodId: '', amount: '' },
@@ -38,7 +44,7 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
     isStale,
     isFetching,
     isError: quoteError,
-    refetch: refetchQuote,
+    refetch: retryQuote,
   } = useWithdrawalQuote(quoteParams, amountSettled);
   const quote = isStale || quoteError ? undefined : cachedQuote;
   const calculating = !!quoteParams && !quote && (!amountSettled || isFetching);
@@ -61,9 +67,10 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
 
   function reviewWithdrawal() {
     if (!account || !method || !quote || calculating || quoteError) return;
-    if (Date.parse(quote.expiresAt) <= Date.now()) return refetchQuote();
+    if (Date.parse(quote.expiresAt) <= Date.now()) return retryQuote();
 
-    setReview({ account, method, quote });
+    // Reuse the same key even when the response is lost and the customer retries.
+    setReview({ account, method, quote, idempotencyKey: crypto.randomUUID() });
   }
 
   function onSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -72,14 +79,6 @@ export function useWithdrawalForm(accounts: Account[], defaultSourceId: string) 
 
   function back() {
     setReview(null);
-  }
-
-  function retryQuote() {
-    return refetchQuote();
-  }
-
-  function retryMethods() {
-    return refetch();
   }
 
   return {

@@ -1,0 +1,39 @@
+@use '@/styles/tools';
+
+.receipt {
+  text-align: center;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space-lg);
+  border-radius: var(--radius-full);
+  background-color: var(--color-accent);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-xl);
+}
+
+.message {
+  @include tools.text(lg);
+
+  font-weight: var(--font-weight-semibold);
+}
+
+.reference {
+  @include tools.text(sm);
+
+  margin-block: var(--space-2xs) var(--space-2xl);
+  color: var(--color-text-muted);
+}
+
+.done {
+  margin-top: var(--space-2xl);
+  width: 100%;
+
+  @include tools.from(tools.$tablet) {
+    width: auto;
+  }
+}

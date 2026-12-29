@@ -18,6 +18,7 @@
 
   dt {
     white-space: nowrap;
+    color: var(--color-text-muted);
   }
 
   dd {
@@ -25,16 +26,16 @@
     text-align: right;
   }
 
-  &:not(:last-child) dt {
-    color: var(--color-text-muted);
-  }
-
   & + & {
     border-top: 1px solid var(--color-border);
   }
+}
 
-  &:last-child {
-    font-weight: var(--font-weight-semibold);
+.withTotal .row:last-child {
+  font-weight: var(--font-weight-semibold);
+
+  dt {
+    color: var(--color-text);
   }
 }
 

@@ -57,7 +57,7 @@ export function WithdrawalForm({ accounts, form }: WithdrawalFormProps) {
         <Alert
           tone="error"
           action={
-            <Button variant="secondary" onClick={retryMethods}>
+            <Button variant="secondary" onClick={() => void retryMethods()}>
               Try again
             </Button>
           }
@@ -111,7 +111,7 @@ export function WithdrawalForm({ accounts, form }: WithdrawalFormProps) {
         <Alert
           tone="error"
           action={
-            <Button variant="secondary" onClick={retryQuote}>
+            <Button variant="secondary" onClick={() => void retryQuote()}>
               Try again
             </Button>
           }

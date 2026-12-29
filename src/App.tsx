@@ -37,9 +37,17 @@ function Workspace() {
 
   const accountId = chosenAccountId ?? accounts?.[0]?.id;
 
-  const openWithdrawal = () => setDialog(WorkspaceDialog.WITHDRAWAL);
-  const openTransfer = () => setDialog(WorkspaceDialog.TRANSFER);
-  const closeDialog = () => setDialog(null);
+  function openWithdrawal() {
+    setDialog(WorkspaceDialog.WITHDRAWAL);
+  }
+
+  function openTransfer() {
+    setDialog(WorkspaceDialog.TRANSFER);
+  }
+
+  function closeDialog() {
+    setDialog(null);
+  }
 
   return (
     <div className={styles.page}>

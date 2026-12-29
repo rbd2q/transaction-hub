@@ -1,10 +1,13 @@
 @use '@/styles/tools';
 
+.review {
+  @include tools.stack(var(--space-xl));
+}
+
 .actions {
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-md);
-  margin-top: var(--space-xl);
 
   @include tools.from(tools.$tablet) {
     flex-direction: row;
