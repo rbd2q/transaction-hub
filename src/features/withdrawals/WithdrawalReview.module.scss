@@ -1,0 +1,13 @@
+@use '@/styles/tools';
+
+.actions {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+
+  @include tools.from(tools.$tablet) {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+}
